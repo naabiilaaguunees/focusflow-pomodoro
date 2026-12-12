@@ -1,0 +1,27 @@
+
+/* ========================================
+   Timer Utilities
+======================================== */
+
+export const DEFAULT_DURATIONS = Object.freeze({
+    focus: 25,
+    "short-break": 5,
+    "long-break": 15
+});
+
+export function minutesToSeconds(minutes) {
+    return minutes * 60;
+}
+
+export function formatTime(totalSeconds) {
+
+    const minutes = Math.floor(totalSeconds / 60);
+
+    const seconds = totalSeconds % 60;
+
+    const formattedMinutes = String(minutes).padStart(2, "0");
+
+    const formattedSeconds = String(seconds).padStart(2, "0");
+
+    return `${formattedMinutes}:${formattedSeconds}`;
+}
