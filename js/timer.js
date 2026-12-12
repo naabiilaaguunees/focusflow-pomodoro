@@ -25,3 +25,11 @@ export function formatTime(totalSeconds) {
 
     return `${formattedMinutes}:${formattedSeconds}`;
 }
+
+
+export function calculateRemainingSeconds(endTime, currentTime) {
+
+    const difference = endTime - currentTime;
+
+    return Math.max(0, Math.ceil(difference / 1000));
+}
