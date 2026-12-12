@@ -32,6 +32,10 @@ const timerDisplay = document.getElementById("timer");
 
 const startButton = document.getElementById("start-btn");
 
+const pauseButton = document.getElementById("pause-btn");
+
+const resetButton = document.getElementById("reset-btn");
+
 
 // Update timer display
 
@@ -41,9 +45,40 @@ function updateDisplay() {
 
 }
 
+function updateControls() {
+
+    startButton.disabled =
+        isRunning || remainingSeconds === 0;
+
+    pauseButton.disabled = !isRunning;
+
+    if (!isRunning &&
+        remainingSeconds > 0 &&
+        remainingSeconds < minutesToSeconds(
+            DEFAULT_DURATIONS[currentMode]
+        )) {
+
+        startButton.textContent = "Resume";
+
+    } else {
+
+        startButton.textContent = "Start";
+
+    }
+}
+
+function stopInterval() {
+
+    clearInterval(intervalId);
+
+    intervalId = null;
+
+    endTime = null;
+
+    isRunning = false;
+}
 
 // Start timer
-
 function startTimer() {
 
     if (isRunning || remainingSeconds === 0) {
@@ -52,14 +87,13 @@ function startTimer() {
 
     isRunning = true;
 
-    startButton.disabled = true;
-
     endTime = Date.now() + remainingSeconds * 1000;
 
     intervalId = setInterval(updateTimer, 1000);
 
-    console.log("Timer started!");
+    updateControls();
 
+    console.log("Timer started!");
 }
 
 
@@ -80,23 +114,49 @@ function updateTimer() {
 
 }
 
+function pauseTimer() {
+
+    if (!isRunning) {
+        return;
+    }
+
+    updateTimer();
+
+    if (!isRunning) {
+        return;
+    }
+
+    stopInterval();
+
+    updateControls();
+
+    console.log("Timer paused!");
+}
+
+function resetTimer() {
+
+    stopInterval();
+
+    remainingSeconds = minutesToSeconds(
+        DEFAULT_DURATIONS[currentMode]
+    );
+
+    updateDisplay();
+
+    updateControls();
+
+    console.log("Timer reset!");
+}
 
 // Finish timer
 
 function finishTimer() {
 
-    clearInterval(intervalId);
+    stopInterval();
 
-    intervalId = null;
-
-    endTime = null;
-
-    isRunning = false;
-
-    startButton.disabled = true;
+    updateControls();
 
     console.log("Session completed!");
-
 }
 
 
@@ -106,10 +166,15 @@ function initializeApp() {
 
     updateDisplay();
 
+    updateControls();
+
     startButton.addEventListener("click", startTimer);
 
-    console.log("FocusFlow initialized successfully!");
+    pauseButton.addEventListener("click", pauseTimer);
 
+    resetButton.addEventListener("click", resetTimer);
+
+    console.log("FocusFlow initialized successfully!");
 }
 
 initializeApp();
