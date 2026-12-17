@@ -10,6 +10,11 @@ import {
     minutesToSeconds
 } from "./timer.js";
 
+const MODE_LABELS = Object.freeze({
+    focus: "Time to focus",
+    "short-break": "Take a short break",
+    "long-break": "Time to recharge"
+});
 
 // Application state
 
@@ -35,6 +40,10 @@ const startButton = document.getElementById("start-btn");
 const pauseButton = document.getElementById("pause-btn");
 
 const resetButton = document.getElementById("reset-btn");
+
+const modeButtons = document.querySelectorAll(".mode-btn");
+
+const timerLabel = document.getElementById("timer-label");
 
 
 // Update timer display
@@ -65,6 +74,21 @@ function updateControls() {
         startButton.textContent = "Start";
 
     }
+}
+
+function updateModeUI() {
+
+    modeButtons.forEach((button) => {
+
+        const isActive = button.dataset.mode === currentMode;
+
+        button.classList.toggle("active", isActive);
+
+        button.setAttribute("aria-pressed", String(isActive));
+
+    });
+
+    timerLabel.textContent = MODE_LABELS[currentMode];
 }
 
 function stopInterval() {
@@ -148,6 +172,25 @@ function resetTimer() {
     console.log("Timer reset!");
 }
 
+function changeMode(newMode) {
+
+    if (!Object.hasOwn(DEFAULT_DURATIONS, newMode)) {
+        return;
+    }
+
+    if (newMode === currentMode) {
+        return;
+    }
+
+    currentMode = newMode;
+
+    resetTimer();
+
+    updateModeUI();
+
+    console.log("Mode changed:", currentMode);
+}
+
 // Finish timer
 
 function finishTimer() {
@@ -168,11 +211,23 @@ function initializeApp() {
 
     updateControls();
 
+    updateModeUI();
+
     startButton.addEventListener("click", startTimer);
 
     pauseButton.addEventListener("click", pauseTimer);
 
     resetButton.addEventListener("click", resetTimer);
+
+    modeButtons.forEach((button) => {
+
+        button.addEventListener("click", () => {
+
+            changeMode(button.dataset.mode);
+
+        });
+
+    });
 
     console.log("FocusFlow initialized successfully!");
 }
