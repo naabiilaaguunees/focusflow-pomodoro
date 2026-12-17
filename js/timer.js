@@ -33,3 +33,15 @@ export function calculateRemainingSeconds(endTime, currentTime) {
 
     return Math.max(0, Math.ceil(difference / 1000));
 }
+
+
+export function calculateProgress(remainingSeconds, totalSeconds) {
+
+    if (totalSeconds <= 0) {
+        return 0;
+    }
+
+    const progress = remainingSeconds / totalSeconds;
+
+    return Math.min(1, Math.max(0, progress));
+}

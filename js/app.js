@@ -4,6 +4,7 @@
 ======================================== */
 
 import {
+    calculateProgress,
     calculateRemainingSeconds,
     DEFAULT_DURATIONS,
     formatTime,
@@ -45,6 +46,12 @@ const modeButtons = document.querySelectorAll(".mode-btn");
 
 const timerLabel = document.getElementById("timer-label");
 
+const progressCircle = document.getElementById("progress-circle");
+
+const radius = Number(progressCircle.getAttribute("r"));
+
+const circumference = 2 * Math.PI * radius;
+
 
 // Update timer display
 
@@ -52,7 +59,31 @@ function updateDisplay() {
 
     timerDisplay.textContent = formatTime(remainingSeconds);
 
+    updateProgress();
 }
+
+
+function updateProgress() {
+
+    const totalSeconds = minutesToSeconds(
+        DEFAULT_DURATIONS[currentMode]
+    );
+
+    const progress = calculateProgress(
+        remainingSeconds,
+        totalSeconds
+    );
+
+    const offset = circumference * (1 - progress);
+
+    progressCircle.style.strokeDasharray =
+        `${circumference} ${circumference}`;
+
+    progressCircle.style.strokeDashoffset = offset;
+
+    progressCircle.style.opacity = progress === 0 ? "0" : "1";
+}
+
 
 function updateControls() {
 
