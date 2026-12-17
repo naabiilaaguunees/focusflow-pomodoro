@@ -8,8 +8,14 @@ import {
     calculateRemainingSeconds,
     DEFAULT_DURATIONS,
     formatTime,
+    getNextMode,
     minutesToSeconds
 } from "./timer.js";
+
+import {
+    initializeAudio,
+    playCompletionSound
+} from "./audio.js";
 
 const MODE_LABELS = Object.freeze({
     focus: "Time to focus",
@@ -31,6 +37,8 @@ let intervalId = null;
 
 let endTime = null;
 
+let completedFocusSessions = 0;
+
 
 // DOM elements
 
@@ -51,6 +59,9 @@ const progressCircle = document.getElementById("progress-circle");
 const radius = Number(progressCircle.getAttribute("r"));
 
 const circumference = 2 * Math.PI * radius;
+
+const sessionMessage =
+    document.getElementById("session-message");
 
 
 // Update timer display
@@ -134,11 +145,14 @@ function stopInterval() {
 }
 
 // Start timer
+
 function startTimer() {
 
     if (isRunning || remainingSeconds === 0) {
         return;
     }
+
+    initializeAudio();
 
     isRunning = true;
 
@@ -148,9 +162,13 @@ function startTimer() {
 
     updateControls();
 
+    sessionMessage.textContent =
+        currentMode === "focus"
+            ? "You've got this. Stay focused!"
+            : "Relax and recharge.";
+
     console.log("Timer started!");
 }
-
 
 // Update countdown
 
@@ -200,6 +218,9 @@ function resetTimer() {
 
     updateControls();
 
+    sessionMessage.textContent =
+        "Small steps, big progress.";
+
     console.log("Timer reset!");
 }
 
@@ -224,15 +245,47 @@ function changeMode(newMode) {
 
 // Finish timer
 
+
 function finishTimer() {
 
     stopInterval();
 
-    updateControls();
+    const finishedMode = currentMode;
+
+    if (finishedMode === "focus") {
+
+        completedFocusSessions++;
+
+    }
+
+    playCompletionSound();
 
     console.log("Session completed!");
-}
 
+    console.log(
+        "Completed focus sessions:",
+        completedFocusSessions
+    );
+
+    const nextMode = getNextMode(
+        finishedMode,
+        completedFocusSessions
+    );
+
+    changeMode(nextMode);
+
+    if (finishedMode === "focus") {
+
+        sessionMessage.textContent =
+            "Great job! Time for a well-deserved break.";
+
+    } else {
+
+        sessionMessage.textContent =
+            "Break completed! Ready to focus again?";
+
+    }
+}
 
 // Initialize application
 

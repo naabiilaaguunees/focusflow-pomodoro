@@ -45,3 +45,20 @@ export function calculateProgress(remainingSeconds, totalSeconds) {
 
     return Math.min(1, Math.max(0, progress));
 }
+
+
+export function getNextMode(currentMode, completedSessions) {
+
+    if (currentMode === "focus") {
+
+        if (completedSessions > 0 &&
+            completedSessions % 4 === 0) {
+
+            return "long-break";
+        }
+
+        return "short-break";
+    }
+
+    return "focus";
+}
