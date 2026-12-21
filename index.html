@@ -168,67 +168,83 @@
     </main>
 
     <!-- Settings dialog -->
-    <dialog id="settings-dialog">
+   
+<dialog id="settings-dialog"
+        aria-labelledby="settings-title">
 
-        <h2>Timer Settings</h2>
+    <h2 id="settings-title">Timer Settings</h2>
 
-        <form id="settings-form">
+    <form id="settings-form" novalidate>
 
-            <div class="form-group">
-                <label for="focus-duration">
-                    Focus duration (minutes)
-                </label>
+        <div class="form-group">
+            <label for="focus-duration">
+                Focus duration (minutes)
+            </label>
 
-                <input type="number"
-                       id="focus-duration"
-                       min="1"
-                       max="120"
-                       value="25"
-                       required>
-            </div>
+            <input type="number"
+                   id="focus-duration"
+                   min="1"
+                   max="120"
+                   step="1"
+                   value="25"
+                   required>
+        </div>
 
-            <div class="form-group">
-                <label for="short-break-duration">
-                    Short break (minutes)
-                </label>
+        <div class="form-group">
+            <label for="short-break-duration">
+                Short break (minutes)
+            </label>
 
-                <input type="number"
-                       id="short-break-duration"
-                       min="1"
-                       max="60"
-                       value="5"
-                       required>
-            </div>
+            <input type="number"
+                   id="short-break-duration"
+                   min="1"
+                   max="60"
+                   step="1"
+                   value="5"
+                   required>
+        </div>
 
-            <div class="form-group">
-                <label for="long-break-duration">
-                    Long break (minutes)
-                </label>
+        <div class="form-group">
+            <label for="long-break-duration">
+                Long break (minutes)
+            </label>
 
-                <input type="number"
-                       id="long-break-duration"
-                       min="1"
-                       max="60"
-                       value="15"
-                       required>
-            </div>
+            <input type="number"
+                   id="long-break-duration"
+                   min="1"
+                   max="60"
+                   step="1"
+                   value="15"
+                   required>
+        </div>
 
-            <div class="settings-actions">
+        <p class="settings-note">
+            Saving changed durations will reset
+            your current timer.
+        </p>
 
-                <button id="cancel-settings"
-                        type="button">
-                    Cancel
-                </button>
+        <p id="settings-error"
+           role="alert"
+           hidden>
+        </p>
 
-                <button type="submit">
-                    Save Settings
-                </button>
+        <div class="settings-actions">
 
-            </div>
+            <button id="cancel-settings"
+                    type="button">
+                Cancel
+            </button>
 
-        </form>
+            <button type="submit">
+                Save Settings
+            </button>
 
-    </dialog>
+        </div>
+
+    </form>
+
+</dialog>
+
 
     <!-- Footer -->
     <footer class="app-footer">

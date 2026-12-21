@@ -62,3 +62,27 @@ export function getNextMode(currentMode, completedSessions) {
 
     return "focus";
 }
+
+
+export function isValidDuration(value, min, max) {
+
+    return Number.isInteger(value) &&
+           value >= min &&
+           value <= max;
+}
+
+
+export function validateDurations(durations) {
+
+    return isValidDuration(
+        durations.focus, 1, 120
+    ) &&
+
+    isValidDuration(
+        durations["short-break"], 1, 60
+    ) &&
+
+    isValidDuration(
+        durations["long-break"], 1, 60
+    );
+}

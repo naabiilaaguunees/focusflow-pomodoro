@@ -9,7 +9,8 @@ import {
     DEFAULT_DURATIONS,
     formatTime,
     getNextMode,
-    minutesToSeconds
+    minutesToSeconds,
+    validateDurations
 } from "./timer.js";
 
 import {
@@ -25,10 +26,12 @@ const MODE_LABELS = Object.freeze({
 
 // Application state
 
+let durations = { ...DEFAULT_DURATIONS };
+
 let currentMode = "focus";
 
 let remainingSeconds = minutesToSeconds(
-    DEFAULT_DURATIONS[currentMode]
+    durations[currentMode]
 );
 
 let isRunning = false;
@@ -63,6 +66,30 @@ const circumference = 2 * Math.PI * radius;
 const sessionMessage =
     document.getElementById("session-message");
 
+const settingsButton =
+    document.getElementById("settings-btn");
+
+const settingsDialog =
+    document.getElementById("settings-dialog");
+
+const settingsForm =
+    document.getElementById("settings-form");
+
+const focusInput =
+    document.getElementById("focus-duration");
+
+const shortBreakInput =
+    document.getElementById("short-break-duration");
+
+const longBreakInput =
+    document.getElementById("long-break-duration");
+
+const cancelSettingsButton =
+    document.getElementById("cancel-settings");
+
+const settingsError =
+    document.getElementById("settings-error");
+
 
 // Update timer display
 
@@ -77,7 +104,7 @@ function updateDisplay() {
 function updateProgress() {
 
     const totalSeconds = minutesToSeconds(
-        DEFAULT_DURATIONS[currentMode]
+        durations[currentMode]
     );
 
     const progress = calculateProgress(
@@ -106,7 +133,7 @@ function updateControls() {
     if (!isRunning &&
         remainingSeconds > 0 &&
         remainingSeconds < minutesToSeconds(
-            DEFAULT_DURATIONS[currentMode]
+            durations[currentMode]
         )) {
 
         startButton.textContent = "Resume";
@@ -211,7 +238,7 @@ function resetTimer() {
     stopInterval();
 
     remainingSeconds = minutesToSeconds(
-        DEFAULT_DURATIONS[currentMode]
+        durations[currentMode]
     );
 
     updateDisplay();
@@ -287,7 +314,88 @@ function finishTimer() {
     }
 }
 
+
+function openSettings() {
+
+    focusInput.value = durations.focus;
+
+    shortBreakInput.value =
+        durations["short-break"];
+
+    longBreakInput.value =
+        durations["long-break"];
+
+    settingsError.textContent = "";
+
+    settingsError.hidden = true;
+
+    settingsDialog.showModal();
+}
+
+function closeSettings() {
+
+    settingsDialog.close();
+}
+
+
+function saveSettings(event) {
+
+    event.preventDefault();
+
+    const newDurations = {
+        focus: focusInput.valueAsNumber,
+
+        "short-break":
+            shortBreakInput.valueAsNumber,
+
+        "long-break":
+            longBreakInput.valueAsNumber
+    };
+
+
+    if (!validateDurations(newDurations)) {
+
+        settingsError.textContent =
+            "Please enter whole numbers: Focus (1-120), " +
+            "Short Break and Long Break (1-60).";
+
+        settingsError.hidden = false;
+
+        return;
+    }
+
+
+    const hasChanges =
+        newDurations.focus !== durations.focus ||
+
+        newDurations["short-break"] !==
+            durations["short-break"] ||
+
+        newDurations["long-break"] !==
+            durations["long-break"];
+
+
+    if (hasChanges) {
+
+        durations = { ...newDurations };
+
+        resetTimer();
+    }
+
+
+    settingsError.hidden = true;
+
+    closeSettings();
+
+    sessionMessage.textContent =
+        "Settings saved successfully!";
+
+    console.log("Settings saved:", durations);
+}
+
+
 // Initialize application
+
 
 function initializeApp() {
 
@@ -297,11 +405,17 @@ function initializeApp() {
 
     updateModeUI();
 
+
+    // Timer events
+
     startButton.addEventListener("click", startTimer);
 
     pauseButton.addEventListener("click", pauseTimer);
 
     resetButton.addEventListener("click", resetTimer);
+
+
+    // Mode events
 
     modeButtons.forEach((button) => {
 
@@ -312,6 +426,25 @@ function initializeApp() {
         });
 
     });
+
+
+    // Settings events
+
+    settingsButton.addEventListener(
+        "click",
+        openSettings
+    );
+
+    cancelSettingsButton.addEventListener(
+        "click",
+        closeSettings
+    );
+
+    settingsForm.addEventListener(
+        "submit",
+        saveSettings
+    );
+
 
     console.log("FocusFlow initialized successfully!");
 }
