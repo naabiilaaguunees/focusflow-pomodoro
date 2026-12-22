@@ -542,3 +542,78 @@ input:focus-visible {
 #settings-error[hidden] {
     display: none;
 }
+
+
+/* ========================================
+   12. Daily Productivity Progress
+======================================== */
+
+.daily-progress-card {
+    margin-top: 16px;
+    padding: 24px;
+
+    background-color: var(--surface);
+
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+
+    box-shadow: var(--shadow);
+}
+
+.daily-progress-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.daily-progress-header h3 {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+#daily-progress-percentage {
+    color: var(--primary);
+    font-size: 0.9rem;
+    font-weight: 650;
+}
+
+.daily-progress-track {
+    width: 100%;
+    height: 10px;
+
+    background-color: var(--surface-secondary);
+
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.daily-progress-fill {
+    width: 0%;
+    height: 100%;
+
+    background: linear-gradient(
+        90deg,
+        var(--primary),
+        var(--primary-light)
+    );
+
+    border-radius: 20px;
+
+    transition: width 0.5s ease;
+}
+
+#daily-goal-message {
+    margin-top: 14px;
+
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+}
+
+#daily-goal-message.goal-achieved {
+    color: #15803d;
+    font-weight: 600;
+}

@@ -139,31 +139,80 @@
 
         </section>
 
-        <!-- Productivity statistics -->
-        <section class="stats-section">
+       
+<!-- Productivity statistics -->
 
-            <h2>Today's productivity</h2>
+<section class="stats-section">
 
-            <div class="stats-grid">
+    <h2>Today's productivity</h2>
 
-                <article class="stat-card">
-                    <h3>Completed sessions</h3>
-                    <p id="completed-sessions">0</p>
-                </article>
+    <div class="stats-grid">
 
-                <article class="stat-card">
-                    <h3>Focus time</h3>
-                    <p id="total-focus-time">0 min</p>
-                </article>
+        <article class="stat-card">
 
-                <article class="stat-card">
-                    <h3>Daily goal</h3>
-                    <p id="daily-goal">0/4</p>
-                </article>
+            <h3>Completed sessions</h3>
 
+            <p id="completed-sessions">0</p>
+
+        </article>
+
+        <article class="stat-card">
+
+            <h3>Focus time</h3>
+
+            <p id="total-focus-time">0 min</p>
+
+        </article>
+
+        <article class="stat-card">
+
+            <h3>Daily goal</h3>
+
+            <p id="daily-goal">0/4</p>
+
+        </article>
+
+    </div>
+
+
+    <div class="daily-progress-card">
+
+        <div class="daily-progress-header">
+
+            <h3>Daily progress</h3>
+
+            <span id="daily-progress-percentage">
+                0%
+            </span>
+
+        </div>
+
+
+        <div class="daily-progress-track"
+             id="daily-progress-track"
+             role="progressbar"
+             aria-label="Daily focus goal progress"
+             aria-valuemin="0"
+             aria-valuemax="100"
+             aria-valuenow="0">
+
+            <div id="daily-progress-fill"
+                 class="daily-progress-fill">
             </div>
 
-        </section>
+        </div>
+
+
+        <p id="daily-goal-message"
+           role="status">
+
+            4 more sessions to reach your daily goal.
+
+        </p>
+
+    </div>
+
+</section>
 
     </main>
 

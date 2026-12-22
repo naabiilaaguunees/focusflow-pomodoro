@@ -18,6 +18,15 @@ import {
     playCompletionSound
 } from "./audio.js";
 
+import {
+    calculateDailyProgress,
+    createDailyStats,
+    DAILY_GOAL,
+    getTodayDate,
+    isDailyGoalAchieved,
+    recordFocusSession
+} from "./stats.js";
+
 const MODE_LABELS = Object.freeze({
     focus: "Time to focus",
     "short-break": "Take a short break",
@@ -41,6 +50,8 @@ let intervalId = null;
 let endTime = null;
 
 let completedFocusSessions = 0;
+
+let dailyStats = createDailyStats();
 
 
 // DOM elements
@@ -89,6 +100,27 @@ const cancelSettingsButton =
 
 const settingsError =
     document.getElementById("settings-error");
+
+const completedSessionsDisplay =
+    document.getElementById("completed-sessions");
+
+const totalFocusTimeDisplay =
+    document.getElementById("total-focus-time");
+
+const dailyGoalDisplay =
+    document.getElementById("daily-goal");
+
+const dailyProgressPercentage =
+    document.getElementById("daily-progress-percentage");
+
+const dailyProgressTrack =
+    document.getElementById("daily-progress-track");
+
+const dailyProgressFill =
+    document.getElementById("daily-progress-fill");
+
+const dailyGoalMessage =
+    document.getElementById("daily-goal-message");
 
 
 // Update timer display
@@ -279,11 +311,14 @@ function finishTimer() {
 
     const finishedMode = currentMode;
 
+
     if (finishedMode === "focus") {
 
         completedFocusSessions++;
 
+        registerCompletedFocusSession();
     }
+
 
     playCompletionSound();
 
@@ -294,12 +329,14 @@ function finishTimer() {
         completedFocusSessions
     );
 
+
     const nextMode = getNextMode(
         finishedMode,
         completedFocusSessions
     );
 
     changeMode(nextMode);
+
 
     if (finishedMode === "focus") {
 
@@ -313,6 +350,7 @@ function finishTimer() {
 
     }
 }
+
 
 
 function openSettings() {
@@ -394,6 +432,97 @@ function saveSettings(event) {
 }
 
 
+function updateStatsUI() {
+
+    completedSessionsDisplay.textContent =
+        dailyStats.completedSessions;
+
+    totalFocusTimeDisplay.textContent =
+    `${Number(dailyStats.totalFocusMinutes.toFixed(2))} min`;
+
+    dailyGoalDisplay.textContent =
+        `${dailyStats.completedSessions}/${DAILY_GOAL}`;
+
+
+    const progress = calculateDailyProgress(
+        dailyStats.completedSessions
+    );
+
+
+    dailyProgressPercentage.textContent =
+        `${progress}%`;
+
+    dailyProgressFill.style.width =
+        `${progress}%`;
+
+    dailyProgressTrack.setAttribute(
+        "aria-valuenow",
+        String(progress)
+    );
+
+
+    const goalAchieved = isDailyGoalAchieved(
+        dailyStats.completedSessions
+    );
+
+
+    dailyGoalMessage.classList.toggle(
+        "goal-achieved",
+        goalAchieved
+    );
+
+
+    if (goalAchieved) {
+
+        dailyGoalMessage.textContent =
+            "Great job! Daily goal achieved.";
+
+    } else {
+
+        const remainingSessions =
+            DAILY_GOAL - dailyStats.completedSessions;
+
+        const sessionWord =
+            remainingSessions === 1
+                ? "session"
+                : "sessions";
+
+        dailyGoalMessage.textContent =
+            `${remainingSessions} more ${sessionWord} ` +
+            "to reach your daily goal.";
+    }
+}
+
+function checkDailyReset() {
+
+    const today = getTodayDate();
+
+    if (dailyStats.date !== today) {
+
+        dailyStats = createDailyStats(today);
+
+        updateStatsUI();
+
+        console.log("New day. Daily statistics reset!");
+    }
+}
+
+function registerCompletedFocusSession() {
+
+    checkDailyReset();
+
+    dailyStats = recordFocusSession(
+        dailyStats,
+        durations.focus
+    );
+
+    updateStatsUI();
+
+    console.log("Daily statistics:", dailyStats);
+}
+
+
+
 // Initialize application
 
 
@@ -404,6 +533,17 @@ function initializeApp() {
     updateControls();
 
     updateModeUI();
+
+        checkDailyReset();
+
+    updateStatsUI();
+
+    setInterval(checkDailyReset, 1000);
+
+    document.addEventListener(
+        "visibilitychange",
+        checkDailyReset
+    );
 
 
     // Timer events
