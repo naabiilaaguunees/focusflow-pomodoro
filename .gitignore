@@ -1,4 +1,18 @@
-.DS_Store
+# Dependencies
 node_modules/
+
+# Operating system files
+.DS_Store
+
+# Environment variables
 .env
+.env.*
+
+# Editor configuration
 .vscode/
+
+# Test coverage
+coverage/
+
+# Logs
+*.log
