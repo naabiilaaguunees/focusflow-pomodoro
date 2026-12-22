@@ -19,7 +19,9 @@ import {
 const STORAGE_KEYS = Object.freeze({
     settings: "focusflow_settings",
     stats: "focusflow_daily_stats",
-    cycle: "focusflow_cycle"
+    cycle: "focusflow_cycle", 
+    theme: "focusflow_theme"
+
 });
 
 
@@ -185,4 +187,39 @@ export function loadCycleData() {
     }
 
     return 0;
+}
+
+
+
+// Save application theme
+
+export function saveThemeData(theme) {
+
+    if (theme !== "light" && theme !== "dark") {
+        return false;
+    }
+
+    return saveData(
+        STORAGE_KEYS.theme,
+        theme
+    );
+}
+
+
+// Load application theme
+
+export function loadThemeData() {
+
+    const storedTheme = loadData(
+        STORAGE_KEYS.theme,
+        null
+    );
+
+    if (storedTheme === "light" ||
+        storedTheme === "dark") {
+
+        return storedTheme;
+    }
+
+    return null;
 }

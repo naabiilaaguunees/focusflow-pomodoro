@@ -617,3 +617,196 @@ input:focus-visible {
     color: #15803d;
     font-weight: 600;
 }
+
+
+
+/* ========================================
+   13. Dark Mode
+======================================== */
+
+:root {
+    color-scheme: light;
+
+    --button-text: #ffffff;
+    --success-color: #15803d;
+
+    --error-text: #b91c1c;
+    --error-background: rgba(220, 38, 38, 0.08);
+    --error-border: rgba(220, 38, 38, 0.2);
+}
+
+
+:root.dark-mode {
+
+    color-scheme: dark;
+
+    --primary: #c4aefa;
+    --primary-light: #b39ae6;
+    --primary-dark: #d5c4ff;
+
+    --background: #191622;
+    --surface: #262131;
+    --surface-secondary: #3f3458;
+
+    --text-primary: #f2edf9;
+    --text-secondary: #bcb2cd;
+
+    --border-color: #453b55;
+
+    --shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+
+    --button-text: #191622;
+    --success-color: #86efac;
+
+    --error-text: #fca5a5;
+    --error-background: rgba(248, 113, 113, 0.1);
+    --error-border: rgba(248, 113, 113, 0.3);
+}
+
+/* Theme-aware component colors */
+
+#start-btn,
+.settings-actions button[type="submit"] {
+    color: var(--button-text);
+}
+
+#daily-goal-message.goal-achieved {
+    color: var(--success-color);
+}
+
+#settings-error {
+    color: var(--error-text);
+    background-color: var(--error-background);
+    border-color: var(--error-border);
+}
+
+
+/* Smooth theme transitions */
+
+body,
+.timer-card,
+.stat-card,
+.daily-progress-card,
+#settings-dialog,
+.form-group input {
+
+    transition:
+        background-color 0.25s ease,
+        color 0.25s ease,
+        border-color 0.25s ease;
+}
+
+
+/* ========================================
+   14. Final Responsive Improvements
+======================================== */
+
+.header-actions {
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.stats-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.stat-card {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.session-message,
+.motivational-text,
+#daily-goal-message {
+    overflow-wrap: anywhere;
+}
+
+.timer-controls button,
+.header-actions button,
+.mode-btn {
+    min-height: 44px;
+}
+
+
+/* Tablet and mobile adjustments */
+
+@media (max-width: 600px) {
+
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .daily-progress-card {
+        padding: 18px;
+    }
+
+    .daily-progress-header {
+        flex-wrap: wrap;
+    }
+
+    #settings-dialog {
+        padding: 22px;
+    }
+
+    .settings-actions {
+        flex-direction: column;
+    }
+
+    .settings-actions button {
+        width: 100%;
+        min-height: 44px;
+    }
+
+    .form-group input {
+        font-size: 16px;
+    }
+}
+
+
+/* Small mobile devices */
+
+@media (max-width: 360px) {
+
+    .app-container {
+        padding: 0 12px;
+    }
+
+    .timer-card {
+        padding: 24px 12px;
+    }
+
+    .timer-modes {
+        gap: 4px;
+    }
+
+    .mode-btn {
+        padding: 8px 10px;
+        font-size: 0.75rem;
+    }
+
+    .progress-ring {
+        width: 230px;
+    }
+
+    .timer-controls button {
+        min-width: 70px;
+        padding: 10px 12px;
+    }
+
+    #timer {
+        letter-spacing: -2px;
+    }
+}
+
+
+/* Respect reduced motion preferences */
+
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        transition: none !important;
+        animation: none !important;
+    }
+}

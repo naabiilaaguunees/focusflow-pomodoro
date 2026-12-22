@@ -31,10 +31,20 @@ import {
     loadCycleData,
     loadSettingsData,
     loadStatsData,
+    loadThemeData,
     saveCycleData,
     saveSettingsData,
     saveStatsData
 } from "./storage.js";
+
+import {
+    applyTheme,
+    getInitialTheme,
+    getSystemTheme,
+    toggleTheme
+} from "./theme.js";
+
+
 
 const MODE_LABELS = Object.freeze({
     focus: "Time to focus",
@@ -61,6 +71,8 @@ let endTime = null;
 let completedFocusSessions = loadCycleData();
 
 let dailyStats = loadStatsData();
+
+let currentTheme = getInitialTheme();
 
 // DOM elements
 
@@ -129,6 +141,9 @@ const dailyProgressFill =
 
 const dailyGoalMessage =
     document.getElementById("daily-goal-message");
+
+const themeButton =
+    document.getElementById("theme-btn");
 
 
 // Update timer display
@@ -545,11 +560,50 @@ function registerCompletedFocusSession() {
     console.log("Daily statistics:", dailyStats);
 }
 
+function updateThemeUI() {
 
+    const isDark = currentTheme === "dark";
+
+    themeButton.textContent =
+        isDark ? "Light Mode" : "Dark Mode";
+
+    themeButton.setAttribute(
+        "aria-label",
+        isDark
+            ? "Switch to light mode"
+            : "Switch to dark mode"
+    );
+}
+
+function handleThemeToggle() {
+
+    currentTheme = toggleTheme(currentTheme);
+
+    updateThemeUI();
+
+    console.log("Theme changed:", currentTheme);
+}
+
+function handleSystemThemeChange() {
+
+    if (loadThemeData() !== null) {
+        return;
+    }
+
+    currentTheme = getSystemTheme();
+
+    applyTheme(currentTheme);
+
+    updateThemeUI();
+}
 
 // Initialize application
 
 function initializeApp() {
+
+    applyTheme(currentTheme);
+
+    updateThemeUI();
 
     updateDisplay();
 
@@ -610,6 +664,20 @@ function initializeApp() {
         saveSettings
     );
 
+
+        // Theme events
+
+    themeButton.addEventListener(
+        "click",
+        handleThemeToggle
+    );
+
+    window.matchMedia(
+        "(prefers-color-scheme: dark)"
+    ).addEventListener(
+        "change",
+        handleSystemThemeChange
+    );
 
     console.log("FocusFlow initialized successfully!");
 }
