@@ -208,3 +208,7 @@ engineering, and software quality assurance.
 ## Project Status
 
 Version 1.0.0 — Core implementation and testing completed.
+
+## Live Demo
+
+[Launch FocusFlow](https://naabiilaaguunees.github.io/focusflow-pomodoro/)
