@@ -10,7 +10,7 @@ import {
     formatTime,
     getNextMode,
     minutesToSeconds,
-    validateDurations
+    validateDurations,
 } from "./timer.js";
 
 import {
@@ -24,8 +24,17 @@ import {
     DAILY_GOAL,
     getTodayDate,
     isDailyGoalAchieved,
-    recordFocusSession
+    recordFocusSession,
 } from "./stats.js";
+
+import {
+    loadCycleData,
+    loadSettingsData,
+    loadStatsData,
+    saveCycleData,
+    saveSettingsData,
+    saveStatsData
+} from "./storage.js";
 
 const MODE_LABELS = Object.freeze({
     focus: "Time to focus",
@@ -35,7 +44,7 @@ const MODE_LABELS = Object.freeze({
 
 // Application state
 
-let durations = { ...DEFAULT_DURATIONS };
+let durations = loadSettingsData();
 
 let currentMode = "focus";
 
@@ -49,10 +58,9 @@ let intervalId = null;
 
 let endTime = null;
 
-let completedFocusSessions = 0;
+let completedFocusSessions = loadCycleData();
 
-let dailyStats = createDailyStats();
-
+let dailyStats = loadStatsData();
 
 // DOM elements
 
@@ -304,7 +312,6 @@ function changeMode(newMode) {
 
 // Finish timer
 
-
 function finishTimer() {
 
     stopInterval();
@@ -312,13 +319,14 @@ function finishTimer() {
     const finishedMode = currentMode;
 
 
-    if (finishedMode === "focus") {
+   if (finishedMode === "focus") {
 
-        completedFocusSessions++;
+    completedFocusSessions++;
 
-        registerCompletedFocusSession();
-    }
+    saveCycleData(completedFocusSessions);
 
+    registerCompletedFocusSession();
+}
 
     playCompletionSound();
 
@@ -376,6 +384,7 @@ function closeSettings() {
 }
 
 
+
 function saveSettings(event) {
 
     event.preventDefault();
@@ -421,15 +430,24 @@ function saveSettings(event) {
     }
 
 
+    const wasSaved = saveSettingsData(durations);
+
+
     settingsError.hidden = true;
 
     closeSettings();
 
-    sessionMessage.textContent =
-        "Settings saved successfully!";
 
-    console.log("Settings saved:", durations);
+    sessionMessage.textContent = wasSaved
+
+        ? "Settings saved successfully!"
+
+        : "Settings applied, but could not be saved.";
+
+
+    console.log("Settings updated:", durations);
 }
+
 
 
 function updateStatsUI() {
@@ -501,9 +519,13 @@ function checkDailyReset() {
 
         dailyStats = createDailyStats(today);
 
+        saveStatsData(dailyStats);
+
         updateStatsUI();
 
-        console.log("New day. Daily statistics reset!");
+        console.log(
+            "New day. Daily statistics reset!"
+        );
     }
 }
 
@@ -516,6 +538,8 @@ function registerCompletedFocusSession() {
         durations.focus
     );
 
+    saveStatsData(dailyStats);
+
     updateStatsUI();
 
     console.log("Daily statistics:", dailyStats);
@@ -525,7 +549,6 @@ function registerCompletedFocusSession() {
 
 // Initialize application
 
-
 function initializeApp() {
 
     updateDisplay();
@@ -534,9 +557,11 @@ function initializeApp() {
 
     updateModeUI();
 
-        checkDailyReset();
+    checkDailyReset();
 
     updateStatsUI();
+
+    saveStatsData(dailyStats);
 
     setInterval(checkDailyReset, 1000);
 
