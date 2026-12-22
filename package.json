@@ -1,0 +1,15 @@
+
+{
+    "name": "focusflow-pomodoro",
+    "version": "1.0.0",
+    "description": "A modern Pomodoro timer built with Vanilla JavaScript.",
+    "type": "module",
+    "private": true,
+    "scripts": {
+        "test": "node --test"
+    },
+    "author": "Nabila Lagunes",
+    "engines": {
+        "node": ">=22"
+    }
+}

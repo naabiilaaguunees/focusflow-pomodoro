@@ -74,6 +74,9 @@ let dailyStats = loadStatsData();
 
 let currentTheme = getInitialTheme();
 
+let hasManualThemePreference =
+    loadThemeData() !== null;
+
 // DOM elements
 
 const timerDisplay = document.getElementById("timer");
@@ -577,6 +580,8 @@ function updateThemeUI() {
 
 function handleThemeToggle() {
 
+    hasManualThemePreference = true;
+
     currentTheme = toggleTheme(currentTheme);
 
     updateThemeUI();
@@ -586,7 +591,7 @@ function handleThemeToggle() {
 
 function handleSystemThemeChange() {
 
-    if (loadThemeData() !== null) {
+    if (hasManualThemePreference) {
         return;
     }
 
